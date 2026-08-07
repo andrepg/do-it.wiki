@@ -1,57 +1,56 @@
-# Core Layer
+# Shared Types and Utils
 
-The `src/core/` directory contains platform-agnostic business logic and interfaces.
+This document describes the root-level shared types and the `src/utils/` helpers.
 
-## Directory Structure
+## Shared Types (`src/*.ts`)
 
-```
-src/core/
-├── interfaces/    # Abstract interfaces
-│   ├── settings.ts
-│   ├── persistence.ts
-│   └── task-view.ts
-└── utils/
-    └── sort.ts    # Sorting utilities
-```
+Root-level files define the application's shared contracts:
 
-## Interfaces
+- `app.types.ts` - Core types (`ITask`, `ITaskView`, sorting options)
+- `app.enums.ts` - Enums (`SortingField`, `SortingStrategy`, `AppSignals`, `ActionNames`, `WidgetIds`)
+- `app.strings.ts` - Localized strings loaded through gettext
+- `app.static.ts` - Static configuration
+- `app.wrapper.ts` - `DoitApplication` lifecycle and global action registration
+- `app.entrypoint.ts` - Application entry point
 
-### ISettings (`interfaces/settings.ts`)
+## Managers (`src/managers/`)
 
-Abstract interface for application settings.
+### project-manager.ts
 
-```typescript
-export interface ISettings {
-  get_int(key: string): number;
-  set_int(key: string, value: number): void;
-  get_string(key: string): string;
-  set_string(key: string, value: string): void;
-}
-```
+Discovers task groups from the task store and emits signals when projects change.
 
-### IPersistence (`interfaces/persistence.ts`)
+## Utils (`src/utils/`)
 
-Abstract interface for task data persistence.
+### settings.ts
+
+Access to `Gio.Settings` backed by the application schema. Exposes typed getters/setters:
 
 ```typescript
-import type { ITask } from '../../app.types.js';
-
-export interface IPersistence {
-  load(): Promise<ITask[]>;
-  save(tasks: ITask[]): Promise<void>;
-}
+const settings = get_settings();
+settings.get_int('window-width');
+settings.set_string('sorting-mode', SortingField.byTitle);
 ```
 
-### ITaskView (`interfaces/task-view.ts`)
+### sort.ts
 
-Abstract interface for task display widgets.
+Pure comparator factories for task sorting. Comparators operate on `ITaskView`:
 
-## Persistence Implementation
+- `create_comparator(extractors, strategy)`
+- `sort_by_date(strategy)`, `sort_by_status(strategy)`, `sort_by_title(strategy)`
+- `sort_by_project(strategy)`, `sort_by_project_name(strategy)`
 
-GNOME uses `src/platform/gnome/persistence/gio-persistence.ts` (file-based JSON).
+### tasks.sort.ts
 
-## Design Principles
+Sorting preferences orchestration built on `sort.ts` and `settings.ts`:
 
-- **Platform Agnostic**: No GTK, Adw, Gio imports in `src/core/`
-- **Dependency Injection**: Platforms inject their implementations
-- **Extensibility**: Add new interfaces in `src/core/interfaces/`
+- `sort_by(field, strategy)` - builds a comparator from a `SortingField`
+- `retrieve_sort_preferences()` - reads persisted mode/strategy
+- `persist_sort_preferences(field, strategy)` - saves mode/strategy
+
+### log-manager.ts
+
+Development-only logging helpers: `log()`, `warn()`, `error()`.
+
+### application.js
+
+Build-time generated file (via `meson.build` `configure_file`) exposing the application id, name, resource path, and template-path helpers.
