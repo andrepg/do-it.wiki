@@ -1,15 +1,15 @@
-# GNOME Platform
+# GNOME Modules
 
-The primary platform implementation using GTK4 and libadwaita.
+The GNOME-specific implementation, built with GTK4 and libadwaita.
 
 ## Structure
 
 ```
-src/platform/gnome/
+src/
 ├── actions/      # GAction implementations
-├── views/       # GTK widget implementations
+├── views/        # GTK widget implementations
 ├── widgets/      # .ui UI templates
-└── persistence/ # File-based storage
+└── persistence/  # File-based storage
 ```
 
 ## Key Concepts
@@ -17,25 +17,25 @@ src/platform/gnome/
 - **Actions**: Use GNOME's `GAction` system
 - **Views**: Extend GTK widgets to display tasks
 - **Widgets**: GTK4 `.ui` templates
-- **Persistence**: JSON file in user data directory
+- **Persistence**: JSON file in the user data directory
 
 ## Adding Features
 
 ### New Action
 
-Create `src/platform/gnome/actions/my-action.ts`, register in `actions/index.ts`.
+Create `src/actions/my-action.ts`, register in `actions/index.ts`.
 
 ### New View
 
-Create `src/platform/gnome/views/my-view.ts`, extend GTK widget, export in `views/index.ts`.
+Create `src/views/my-view.ts`, extend GTK widget, export in `views/index.ts`.
 
 ### New UI Template
 
 1. Create `.ui` file in `widgets/`
-2. Add to `widgets/meson.build`
-3. Update `.gresource.xml.in`
+2. Add it to `src/widgets/io.github.andrepg.Doit.data.gresource.xml.in`
+3. Update `src/io.github.andrepg.Doit.src.gresource.xml.in` when adding/renaming TS files
 
 ## Rules
 
-- **DO NOT** import GTK/Adw/Gio in `src/core/` or `src/hooks/`
-- Keep platform code in `src/platform/gnome/`
+- Comments must always be written in English
+- Every UI or TS file change must update the respective `.gresource.xml.in`
