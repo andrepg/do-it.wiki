@@ -6,18 +6,32 @@ This document describes the root-level shared types and the `src/utils/` helpers
 
 Root-level files define the application's shared contracts:
 
-- `app.types.ts` - Core types (`ITask`, `ITaskView`, sorting options)
-- `app.enums.ts` - Enums (`SortingField`, `SortingStrategy`, `AppSignals`, `ActionNames`, `WidgetIds`)
+- `app.types.ts` - Core types (`ITask`, sorting option interfaces)
+- `app.enums.ts` - Enums (`SortingField`, `SortingStrategy`, `AppSignals`, `CssClasses`, `WidgetIds`)
 - `app.strings.ts` - Localized strings loaded through gettext
-- `app.static.ts` - Static configuration
 - `app.wrapper.ts` - `DoitApplication` lifecycle and global action registration
 - `app.entrypoint.ts` - Application entry point
 
-## Managers (`src/managers/`)
+## Static config (`src/static/`)
 
-### project-manager.ts
+Static configuration grouped by domain:
 
-Discovers task groups from the task store and emits signals when projects change.
+- `actions.ts` - `ActionNames` enum for Gio SimpleActions
+- `settings.ts` - `DoItSettings` and `SortingModeSchema` key names
+- `sorting.ts` - Predefined `SortingFieldOptions` and `SortingModeOptions`
+- `sidebar.ts` - `MagicFilters`, `GeneralSectionItems`, and the sidebar filter data key
+- `tasks.ts` - `SymbolicIcons`, task entry styles, and delete button icons
+- `messages.ts` - `AppDebug` message catalog for development logging
+
+## Stores (`src/store/`)
+
+### list-store.ts
+
+Holds the app-wide task list as a `Gio.ListStore<TaskItem>` singleton and handles persistence.
+
+### project-store.ts
+
+Discovers project groups from the task store and emits signals when projects change.
 
 ## Utils (`src/utils/`)
 
@@ -33,7 +47,7 @@ settings.set_string('sorting-mode', SortingField.byTitle);
 
 ### sort.ts
 
-Pure comparator factories for task sorting. Comparators operate on `ITaskView`:
+Pure comparator factories for task sorting. Comparators operate on a `SortableTask` view:
 
 - `create_comparator(extractors, strategy)`
 - `sort_by_date(strategy)`, `sort_by_status(strategy)`, `sort_by_title(strategy)`

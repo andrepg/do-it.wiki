@@ -11,8 +11,9 @@ This document provides an overview of the Do It project architecture and how to 
 ```
 src/
 ├── actions/           # Gio SimpleAction handlers
-├── managers/          # Stateful managers (e.g., project-manager.ts)
 ├── persistence/       # Data storage implementation (gio-persistence.ts)
+├── static/            # Static configuration grouped by domain (actions, settings, sorting, sidebar, tasks, messages)
+├── store/             # Stateful stores (list-store.ts, project-store.ts)
 ├── views/             # UI code counterparts (e.g., doit.ts)
 ├── widgets/           # UI components (`.ui` files)
 ├── utils/             # Utility functions and settings
@@ -23,10 +24,14 @@ src/
 
 ### Shared Types (`src/`)
 
-- `app.types.ts`: Types like `ITask`, `ITaskView`
+- `app.types.ts`: Types like `ITask`
 - `app.enums.ts`: Enums like `SortingField`, `SortingStrategy`, `AppSignals`
 - `app.strings.ts`: Localized strings
-- `app.static.ts`: Static configuration
+- `app.wrapper.ts`: Application lifecycle
+
+### Static config (`src/static/`)
+
+Static configuration grouped by domain: action names (`actions.ts`), settings keys (`settings.ts`), sorting options (`sorting.ts`), sidebar items (`sidebar.ts`), task icons (`tasks.ts`), and debug messages (`messages.ts`).
 
 ### Actions (`src/actions/`)
 
@@ -44,9 +49,9 @@ GTK4 `.ui` templates loaded via GResource.
 
 File-based JSON storage using Gio (`gio-persistence.ts`).
 
-### Managers (`src/managers/`)
+### Stores (`src/store/`)
 
-Stateful managers that coordinate app-wide state and emit signals (e.g., `project-manager.ts` discovers projects from the task store).
+Stateful stores that coordinate app-wide state and emit signals (e.g., `list-store.ts` holds the tasks, `project-store.ts` discovers projects from the task store).
 
 ### Utils (`src/utils/`)
 

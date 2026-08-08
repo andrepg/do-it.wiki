@@ -27,7 +27,7 @@ Create `src/actions/my-action.ts`, register in `actions/index.ts`.
 
 ### New View
 
-Create `src/views/my-view.ts`, extend GTK widget, export in `views/index.ts`.
+Create `src/views/my-view.ts`, extend GTK widget, and register it in `src/io.github.andrepg.Doit.src.gresource.xml.in`.
 
 ### New UI Template
 
